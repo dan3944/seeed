@@ -141,12 +141,12 @@ def _draw_arrivals(n: int, bottom_stop_names: List[str], stop_name: str, arrival
     for i, stop_name in enumerate(bottom_stop_names[:3]):
         is_stop_selected = i == n
         RECT_WIDTH = IMG_WIDTH / 3
-        draw.rectangle([RECT_WIDTH * i, IMG_HEIGHT * 0.85, RECT_WIDTH * (i + 1), IMG_HEIGHT],
+        draw.rectangle([RECT_WIDTH * i, IMG_HEIGHT - CELL_HEIGHT, RECT_WIDTH * (i + 1), IMG_HEIGHT],
                        fill=BLACK if is_stop_selected else WHITE,
                        outline=BLACK)
         write(stop_name,
               x=RECT_WIDTH * (i + 0.5),
-              y=IMG_HEIGHT * 0.925,
+              y=IMG_HEIGHT - CELL_HEIGHT / 2,
               size=CELL_HEIGHT / 2,
               color=WHITE if is_stop_selected else BLACK,
               anchor='mm')
