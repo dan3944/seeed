@@ -42,7 +42,10 @@ async def main(stop_ids: List[str], directory: str):
             ]
             for i, stop_id in enumerate(stop_ids):
                 stop_name = stop_id_to_name.get(stop_id, stop_id)
-                image = _draw_arrivals(stop_name, (a for a in arrivals if a.stop_id == stop_id))
+                image = _draw_arrivals(i,
+                                       [stop_id_to_name.get(stop_id, stop_id) for stop_id in stop_ids]
+                                       stop_name,
+                                       (a for a in arrivals if a.stop_id == stop_id))
                 file = os.path.join(directory, f'arrivals{i}.png')
                 logging.info(f'Saving {file}..')
                 image.save(file, optimize=True)
@@ -86,7 +89,7 @@ async def _fetch_feeds(urls: List[str]) -> List[gtfs_realtime_pb2.FeedMessage]:
         return await asyncio.gather(*(fetch_feed(url, session) for url in urls))
 
 
-def _draw_arrivals(stop_name: str, arrivals: Iterable[Arrival]) -> Image:
+def _draw_arrivals(i: int, bottom_stop_names: List[str], stop_name: str, arrivals: Iterable[Arrival]) -> Image:
     now = dt.datetime.now(timezone)
     arrivals = [a for a in arrivals if a.when >= now]
     arrivals.sort(key=lambda arrival: arrival.when)
@@ -135,7 +138,20 @@ def _draw_arrivals(stop_name: str, arrivals: Iterable[Arrival]) -> Image:
     for i, arrival in enumerate(downtown):
         draw_arrival(arrival, x=IMG_WIDTH / 2, i=i)
 
-    write(f'Updated at {now:%-I:%M %p}', x=IMG_WIDTH / 2, y=CELL_HEIGHT, size=54, anchor='mm')
+    for j, stop_name in enumerate(bottom_stop_names[:3]):
+        is_stop_selected = j == i
+        RECT_WIDTH = IMG_WIDTH / 3
+        draw.rectangle([RECT_WIDTH * i, IMG_HEIGHT * 0.85, RECT_WIDTH * (i + 1), IMG_HEIGHT]
+                       fill=BLACK if is_stop_selected else WHITE,
+                       outline=BLACK)
+        write(stop_name,
+              x=RECT_WIDTH * (i + 0.5),
+              y=IMG_HEIGHT * 0.925,
+              size=CELL_HEIGHT / 3,
+              color=WHITE if is_stop_selected else BLACK,
+              anchor='mm')
+
+    write(f'Updated at {now:%-I:%M %p}', x=IMG_WIDTH / 2, y=CELL_HEIGHT, size=CELL_HEIGHT / 4, anchor='mm')
     return img
 
 
