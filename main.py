@@ -147,7 +147,7 @@ def _draw_arrivals(n: int, bottom_stop_names: List[str], stop_name: str, arrival
         write(stop_name,
               x=RECT_WIDTH * (i + 0.5),
               y=IMG_HEIGHT * 0.925,
-              size=CELL_HEIGHT / 3,
+              size=CELL_HEIGHT / 2,
               color=WHITE if is_stop_selected else BLACK,
               anchor='mm')
 
