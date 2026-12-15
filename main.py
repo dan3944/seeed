@@ -89,7 +89,7 @@ async def _fetch_feeds(urls: List[str]) -> List[gtfs_realtime_pb2.FeedMessage]:
         return await asyncio.gather(*(fetch_feed(url, session) for url in urls))
 
 
-def _draw_arrivals(i: int, bottom_stop_names: List[str], stop_name: str, arrivals: Iterable[Arrival]) -> Image:
+def _draw_arrivals(n: int, bottom_stop_names: List[str], stop_name: str, arrivals: Iterable[Arrival]) -> Image:
     now = dt.datetime.now(timezone)
     arrivals = [a for a in arrivals if a.when >= now]
     arrivals.sort(key=lambda arrival: arrival.when)
@@ -138,8 +138,8 @@ def _draw_arrivals(i: int, bottom_stop_names: List[str], stop_name: str, arrival
     for i, arrival in enumerate(downtown):
         draw_arrival(arrival, x=IMG_WIDTH / 2, i=i)
 
-    for j, stop_name in enumerate(bottom_stop_names[:3]):
-        is_stop_selected = j == i
+    for i, stop_name in enumerate(bottom_stop_names[:3]):
+        is_stop_selected = i == n
         RECT_WIDTH = IMG_WIDTH / 3
         draw.rectangle([RECT_WIDTH * i, IMG_HEIGHT * 0.85, RECT_WIDTH * (i + 1), IMG_HEIGHT],
                        fill=BLACK if is_stop_selected else WHITE,
