@@ -141,7 +141,7 @@ def _draw_arrivals(i: int, bottom_stop_names: List[str], stop_name: str, arrival
     for j, stop_name in enumerate(bottom_stop_names[:3]):
         is_stop_selected = j == i
         RECT_WIDTH = IMG_WIDTH / 3
-        draw.rectangle([RECT_WIDTH * i, IMG_HEIGHT * 0.85, RECT_WIDTH * (i + 1), IMG_HEIGHT]
+        draw.rectangle([RECT_WIDTH * i, IMG_HEIGHT * 0.85, RECT_WIDTH * (i + 1), IMG_HEIGHT],
                        fill=BLACK if is_stop_selected else WHITE,
                        outline=BLACK)
         write(stop_name,
