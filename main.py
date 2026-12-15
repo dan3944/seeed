@@ -128,4 +128,5 @@ def _draw_arrivals(stop_name: str, arrivals: Iterable[Arrival]) -> Image:
 
 
 if __name__ == '__main__':
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
     asyncio.run(main(stop_id='121'))
