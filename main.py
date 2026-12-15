@@ -43,7 +43,7 @@ async def main(stop_ids: List[str], directory: str):
             for i, stop_id in enumerate(stop_ids):
                 stop_name = stop_id_to_name.get(stop_id, stop_id)
                 image = _draw_arrivals(i,
-                                       [stop_id_to_name.get(stop_id, stop_id) for stop_id in stop_ids]
+                                       [stop_id_to_name.get(stop_id, stop_id) for stop_id in stop_ids],
                                        stop_name,
                                        (a for a in arrivals if a.stop_id == stop_id))
                 file = os.path.join(directory, f'arrivals{i}.png')
