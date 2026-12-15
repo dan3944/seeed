@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from google.transit import gtfs_realtime_pb2
 from PIL import Image, ImageDraw, ImageFont
 from typing import Iterable, List
+from zoneinfo import ZoneInfo
 
 
 async def main(stop_id: str):
@@ -76,7 +77,7 @@ async def _fetch_feeds(urls: List[str]) -> List[gtfs_realtime_pb2.FeedMessage]:
 
 
 def _draw_arrivals(stop_name: str, arrivals: Iterable[Arrival]) -> Image:
-    now = dt.datetime.now()
+    now = dt.datetime.now(ZoneInfo("America/New_York"))
     arrivals = [a for a in arrivals if a.when >= now]
     arrivals.sort(key=lambda arrival: arrival.when)
     uptown = [a for a in arrivals if a.direction == 'N']
