@@ -41,7 +41,7 @@ async def main(stop_id: str, file: str):
             )
             image = _draw_arrivals(stop_name, (a for a in arrivals if a.stop_id == stop_id))
             logging.info('Saving image...')
-            image.save(file)
+            image.save(file, optimize=True)
         except Exception as e:
             logging.error(f'Caught exception: {e}')
         logging.info('sleeping...')
@@ -86,34 +86,33 @@ def _draw_arrivals(stop_name: str, arrivals: Iterable[Arrival]) -> Image:
     arrivals.sort(key=lambda arrival: arrival.when)
     uptown = [a for a in arrivals if a.direction == 'N']
     downtown = [a for a in arrivals if a.direction == 'S']
-    
+
     IMG_WIDTH = 1872
     IMG_HEIGHT = 1404
     CIRCLE_RADIUS = 72
     CIRCLE_PADDING = 24
     CELL_HEIGHT = (CIRCLE_RADIUS + CIRCLE_PADDING) * 2
-
-    def blackness(prop: float) -> int:
-        return int((1 - prop) * 255)
+    BLACK, WHITE = 0, 1
 
     # "L" means 8-bit pixels (grayscale, 0 to 255)
-    img = Image.new("L", (IMG_WIDTH, IMG_HEIGHT), color=blackness(0))
+    img = Image.new("1", (IMG_WIDTH, IMG_HEIGHT), color=WHITE)
     draw = ImageDraw.Draw(img)
+    draw.fontmode = "1"  # To make the file size smaller
 
-    def write(text: str, *, x: float, y: float, color=blackness(1), size=CELL_HEIGHT * 0.6, **kwargs):
+    def write(text: str, *, x: float, y: float, color=BLACK, size=CELL_HEIGHT * 0.6, **kwargs):
         draw.text((x, y), text, color, ImageFont.load_default(size=size), **kwargs)
 
     def draw_arrival(arrival: Arrival, *, x: float, i: int):
         draw.line([(x, (i + 2) * CELL_HEIGHT),
                    (x + IMG_WIDTH / 2, (i + 2) * CELL_HEIGHT)],
-                  blackness(1))
+                  fill=BLACK)
         draw.circle((x + CIRCLE_RADIUS + CIRCLE_PADDING, (i + 2.5) * CELL_HEIGHT),
                     CIRCLE_RADIUS,
-                    fill=blackness(0.8))
+                    fill=BLACK)
         write(arrival.route_id,
               x=x + CIRCLE_RADIUS + CIRCLE_PADDING,
               y=(i + 2.5) * CELL_HEIGHT,
-              color=blackness(0),
+              color=WHITE,
               anchor='mm')
         minutes = arrival.wait_minutes(now)
         write('1 minute' if minutes == 1 else f'{minutes} minutes',
