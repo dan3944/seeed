@@ -15,27 +15,30 @@ async def main(stop_id: str):
         stop_name = next(line['stop_name'] for line in csv.DictReader(f) if line['stop_id'] == stop_id)
 
     while True:
-        logging.info('Fetching feeds...')
-        feeds = await _fetch_feeds([
-            'https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs',
-            # 'https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-ace',
-            # 'https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-bdfm',
-            # 'https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-g',
-            # 'https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-jz',
-            # 'https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-l',
-            # 'https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-nqrw',
-            # 'https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-si',  # Staten Island Railroad:
-        ])
-        arrivals = (
-            Arrival(stop, entity.trip_update.trip.route_id)
-            for feed in feeds
-            for entity in feed.entity
-            for stop in entity.trip_update.stop_time_update
-            if stop.arrival.time
-        )
-        image = _draw_arrivals(stop_name, (a for a in arrivals if a.stop_id == stop_id))
-        logging.info('Saving image...')
-        image.save('arrivals.png')
+        try:
+            logging.info('Fetching feeds...')
+            feeds = await _fetch_feeds([
+                'https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs',
+                # 'https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-ace',
+                # 'https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-bdfm',
+                # 'https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-g',
+                # 'https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-jz',
+                # 'https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-l',
+                # 'https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-nqrw',
+                # 'https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-si',  # Staten Island Railroad:
+            ])
+            arrivals = (
+                Arrival(stop, entity.trip_update.trip.route_id)
+                for feed in feeds
+                for entity in feed.entity
+                for stop in entity.trip_update.stop_time_update
+                if stop.arrival.time
+            )
+            image = _draw_arrivals(stop_name, (a for a in arrivals if a.stop_id == stop_id))
+            logging.info('Saving image...')
+            image.save('arrivals.png')
+        except Exception as e:
+            logging.error(f'Caught exception: {e}')
         logging.info('sleeping...')
         await asyncio.sleep(10)
 
