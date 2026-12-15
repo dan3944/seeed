@@ -112,7 +112,7 @@ def _draw_arrivals(stop_name: str, arrivals: Iterable[Arrival]) -> Image:
         write(arrival.route_id,
               x=x + CIRCLE_RADIUS + CIRCLE_PADDING,
               y=(i + 2.5) * CELL_HEIGHT,
-              color=blackness(0.2),
+              color=blackness(0),
               anchor='mm')
         minutes = arrival.wait_minutes(now)
         write('1 minute' if minutes == 1 else f'{minutes} minutes',
