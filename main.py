@@ -11,6 +11,9 @@ from typing import Iterable, List
 from zoneinfo import ZoneInfo
 
 
+timezone = ZoneInfo("America/New_York")
+
+
 async def main(stop_id: str):
     with open('gtfs_subway/stops.txt') as f:
         stop_name = next(line['stop_name'] for line in csv.DictReader(f) if line['stop_id'] == stop_id)
@@ -57,7 +60,7 @@ class Arrival:
         self.route_id = route_id
         self.stop_id = event.stop_id[:-1]
         self.direction = event.stop_id[-1]
-        self.when = dt.datetime.fromtimestamp(event.arrival.time)
+        self.when = dt.datetime.fromtimestamp(event.arrival.time, tz=timezone)
 
 
     def wait_minutes(self, now: dt.datetime) -> int:
@@ -77,7 +80,7 @@ async def _fetch_feeds(urls: List[str]) -> List[gtfs_realtime_pb2.FeedMessage]:
 
 
 def _draw_arrivals(stop_name: str, arrivals: Iterable[Arrival]) -> Image:
-    now = dt.datetime.now(ZoneInfo("America/New_York"))
+    now = dt.datetime.now(timezone)
     arrivals = [a for a in arrivals if a.when >= now]
     arrivals.sort(key=lambda arrival: arrival.when)
     uptown = [a for a in arrivals if a.direction == 'N']
