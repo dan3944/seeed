@@ -4,6 +4,7 @@ import asyncio
 import csv
 import datetime as dt
 import logging
+import os
 import requests
 from dataclasses import dataclass
 from google.transit import gtfs_realtime_pb2
@@ -15,35 +16,40 @@ from zoneinfo import ZoneInfo
 timezone = ZoneInfo("America/New_York")
 
 
-async def main(stop_id: str, file: str):
+async def main(stop_ids: List[str], directory: str):
     with open('gtfs_subway/stops.txt') as f:
-        stop_name = next(line['stop_name'] for line in csv.DictReader(f) if line['stop_id'] == stop_id)
+        stop_id_to_name = {line['stop_id']: line['stop_name'] for line in csv.DictReader(f)}
 
     while True:
         try:
             logging.info('Fetching feeds...')
             feeds = await _fetch_feeds([
                 'https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs',
-                # 'https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-ace',
+                'https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-ace',
                 # 'https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-bdfm',
                 # 'https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-g',
                 # 'https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-jz',
                 # 'https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-l',
                 # 'https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-nqrw',
-                # 'https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-si',  # Staten Island Railroad:
+                # 'https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-si',
             ])
-            arrivals = (
+            arrivals = [
                 Arrival(stop, entity.trip_update.trip.route_id)
                 for feed in feeds
                 for entity in feed.entity
                 for stop in entity.trip_update.stop_time_update
                 if stop.arrival.time
-            )
-            image = _draw_arrivals(stop_name, (a for a in arrivals if a.stop_id == stop_id))
-            logging.info('Saving image...')
-            image.save(file, optimize=True)
+            ]
+            for i, stop_id in enumerate(stop_ids):
+                stop_name = stop_id_to_name.get(stop_id, stop_id)
+                image = _draw_arrivals(stop_name, (a for a in arrivals if a.stop_id == stop_id))
+                file = os.path.join(directory, f'arrivals{i}.png')
+                logging.info(f'Saving {file}..')
+                image.save(file, optimize=True)
+
         except Exception as e:
             logging.error(f'Caught exception: {e}')
+
         logging.info('sleeping...')
         await asyncio.sleep(10)
 
@@ -94,7 +100,6 @@ def _draw_arrivals(stop_name: str, arrivals: Iterable[Arrival]) -> Image:
     CELL_HEIGHT = (CIRCLE_RADIUS + CIRCLE_PADDING) * 2
     BLACK, WHITE = 0, 1
 
-    # "L" means 8-bit pixels (grayscale, 0 to 255)
     img = Image.new("1", (IMG_WIDTH, IMG_HEIGHT), color=WHITE)
     draw = ImageDraw.Draw(img)
     draw.fontmode = "1"  # To make the file size smaller
@@ -137,7 +142,7 @@ def _draw_arrivals(stop_name: str, arrivals: Iterable[Arrival]) -> Image:
 if __name__ == '__main__':
     logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
     parser = argparse.ArgumentParser()
-    parser.add_argument('-s', '--stop_id', required=True, help='The stop ID to display (from stops.txt)')
-    parser.add_argument('-f', '--file', required=True, help='The file to write the images to')
+    parser.add_argument('-s', '--stop_ids', required=True, nargs='+', help='The stop IDs to display (from stops.txt)')
+    parser.add_argument('-d', '--directory', required=True, help='The directory to write the images to')
     args = parser.parse_args()
-    asyncio.run(main(args.stop_id, args.file))
+    asyncio.run(main(args.stop_ids, args.directory))
