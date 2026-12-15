@@ -1,4 +1,5 @@
 import aiohttp
+import argparse
 import asyncio
 import csv
 import datetime as dt
@@ -14,7 +15,7 @@ from zoneinfo import ZoneInfo
 timezone = ZoneInfo("America/New_York")
 
 
-async def main(stop_id: str):
+async def main(stop_id: str, file: str):
     with open('gtfs_subway/stops.txt') as f:
         stop_name = next(line['stop_name'] for line in csv.DictReader(f) if line['stop_id'] == stop_id)
 
@@ -40,7 +41,7 @@ async def main(stop_id: str):
             )
             image = _draw_arrivals(stop_name, (a for a in arrivals if a.stop_id == stop_id))
             logging.info('Saving image...')
-            image.save('arrivals.png')
+            image.save(file)
         except Exception as e:
             logging.error(f'Caught exception: {e}')
         logging.info('sleeping...')
@@ -136,4 +137,8 @@ def _draw_arrivals(stop_name: str, arrivals: Iterable[Arrival]) -> Image:
 
 if __name__ == '__main__':
     logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
-    asyncio.run(main(stop_id='121'))
+    parser = argparse.ArgumentParser()
+    parser.add_argument('-s', '--stop_id', required=True, help='The stop ID to display (from stops.txt)')
+    parser.add_argument('-f', '--file', required=True, help='The file to write the images to')
+    args = parser.parse_args()
+    asyncio.run(main(args.stop_id, args.file))
