@@ -111,7 +111,7 @@ def _draw_arrivals(n: int, stop_names: List[str], arrivals: Iterable[Arrival]) -
 
     write(f'Updated at {now:%-I:%M %p}',
           x=IMG_WIDTH / 2,
-          y=HEADER_HEIGHT / 2,
+          y=HEADER_HEIGHT,
           size=HEADER_HEIGHT * 0.8,
           anchor='mb')
 
