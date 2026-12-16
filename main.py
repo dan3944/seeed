@@ -148,7 +148,7 @@ def _draw_arrivals(n: int, stop_names: List[str], arrivals: Iterable[Arrival]) -
               color=WHITE if is_stop_selected else BLACK,
               anchor='mm')
 
-    write(f'Updated at {now:%-I:%M %p}', x=IMG_WIDTH / 2, y=10, size=CELL_HEIGHT / 4, anchor='mt')
+    write(f'Updated at {now:%-I:%M %p}', x=IMG_WIDTH / 2, y=15, size=CELL_HEIGHT / 5, anchor='mt')
     return img
 
 
