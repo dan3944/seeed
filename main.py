@@ -99,6 +99,7 @@ def _draw_arrivals(n: int, stop_names: List[str], arrivals: Iterable[Arrival]) -
     CIRCLE_RADIUS = 72
     CIRCLE_PADDING = 24
     CELL_HEIGHT = (CIRCLE_RADIUS + CIRCLE_PADDING) * 2
+    HEADER_HEIGHT = CIRCLE_RADIUS
     BLACK, WHITE = 0, 1
 
     img = Image.new("1", (IMG_WIDTH, IMG_HEIGHT), color=WHITE)
@@ -108,26 +109,32 @@ def _draw_arrivals(n: int, stop_names: List[str], arrivals: Iterable[Arrival]) -
     def write(text: str, *, x: float, y: float, color=BLACK, size=CELL_HEIGHT * 0.6, **kwargs):
         draw.text((x, y), text, color, ImageFont.load_default(size=size), **kwargs)
 
+    write(f'Updated at {now:%-I:%M %p}',
+          x=IMG_WIDTH / 2,
+          y=HEADER_HEIGHT / 2,
+          size=HEADER_HEIGHT * 0.8,
+          anchor='mm')
+
     def draw_arrival(arrival: Arrival, *, x: float, i: int):
-        draw.line([(x, (i + 1) * CELL_HEIGHT),
-                   (x + IMG_WIDTH / 2, (i + 1) * CELL_HEIGHT)],
+        draw.line([(x,                 (i + 1) * CELL_HEIGHT + HEADER_HEIGHT),
+                   (x + IMG_WIDTH / 2, (i + 1) * CELL_HEIGHT + HEADER_HEIGHT)],
                   fill=BLACK)
-        draw.circle((x + CIRCLE_RADIUS + CIRCLE_PADDING, (i + 1.5) * CELL_HEIGHT),
+        draw.circle((x + CIRCLE_RADIUS + CIRCLE_PADDING, (i + 1.5) * CELL_HEIGHT + HEADER_HEIGHT),
                     CIRCLE_RADIUS,
                     fill=BLACK)
         write(arrival.route_id,
               x=x + CIRCLE_RADIUS + CIRCLE_PADDING,
-              y=(i + 1.5) * CELL_HEIGHT,
+              y=(i + 1.5) * CELL_HEIGHT + HEADER_HEIGHT,
               color=WHITE,
               anchor='mm')
         minutes = arrival.wait_minutes(now)
         write('1 minute' if minutes == 1 else f'{minutes} minutes',
               x=x + (CIRCLE_RADIUS + CIRCLE_PADDING) * 2,
-              y=(i + 1.5) * CELL_HEIGHT,
+              y=(i + 1.5) * CELL_HEIGHT + HEADER_HEIGHT,
               anchor='lm')
 
-    write('Uptown', x=CIRCLE_PADDING, y=CELL_HEIGHT * 0.5, anchor='lm')
-    write('Downtown', x=IMG_WIDTH / 2 + CIRCLE_PADDING, y=CELL_HEIGHT * 0.5, anchor='lm')
+    write('Uptown',   x=CIRCLE_PADDING,                 y=CELL_HEIGHT * 0.5 + HEADER_HEIGHT, anchor='lm')
+    write('Downtown', x=IMG_WIDTH / 2 + CIRCLE_PADDING, y=CELL_HEIGHT * 0.5 + HEADER_HEIGHT, anchor='lm')
 
     for i, arrival in enumerate(uptown):
         draw_arrival(arrival, x=0, i=i)
@@ -148,7 +155,6 @@ def _draw_arrivals(n: int, stop_names: List[str], arrivals: Iterable[Arrival]) -
               color=WHITE if is_stop_selected else BLACK,
               anchor='mm')
 
-    write(f'Updated at {now:%-I:%M %p}', x=IMG_WIDTH / 2, y=15, size=CELL_HEIGHT / 5, anchor='mt')
     return img
 
 
