@@ -41,10 +41,8 @@ async def main(stop_ids: List[str], directory: str):
                 if stop.arrival.time
             ]
             for i, stop_id in enumerate(stop_ids):
-                stop_name = stop_id_to_name.get(stop_id, stop_id)
                 image = _draw_arrivals(i,
                                        [stop_id_to_name.get(stop_id, stop_id) for stop_id in stop_ids],
-                                       stop_name,
                                        (a for a in arrivals if a.stop_id == stop_id))
                 file = os.path.join(directory, f'arrivals{i}.png')
                 logging.info(f'Saving {file}..')
@@ -89,7 +87,7 @@ async def _fetch_feeds(urls: List[str]) -> List[gtfs_realtime_pb2.FeedMessage]:
         return await asyncio.gather(*(fetch_feed(url, session) for url in urls))
 
 
-def _draw_arrivals(n: int, bottom_stop_names: List[str], stop_name: str, arrivals: Iterable[Arrival]) -> Image:
+def _draw_arrivals(n: int, stop_names: List[str], arrivals: Iterable[Arrival]) -> Image:
     now = dt.datetime.now(timezone)
     arrivals = [a for a in arrivals if a.when >= now]
     arrivals.sort(key=lambda arrival: arrival.when)
@@ -111,26 +109,25 @@ def _draw_arrivals(n: int, bottom_stop_names: List[str], stop_name: str, arrival
         draw.text((x, y), text, color, ImageFont.load_default(size=size), **kwargs)
 
     def draw_arrival(arrival: Arrival, *, x: float, i: int):
-        draw.line([(x, (i + 2) * CELL_HEIGHT),
-                   (x + IMG_WIDTH / 2, (i + 2) * CELL_HEIGHT)],
+        draw.line([(x, (i + 1) * CELL_HEIGHT),
+                   (x + IMG_WIDTH / 2, (i + 1) * CELL_HEIGHT)],
                   fill=BLACK)
-        draw.circle((x + CIRCLE_RADIUS + CIRCLE_PADDING, (i + 2.5) * CELL_HEIGHT),
+        draw.circle((x + CIRCLE_RADIUS + CIRCLE_PADDING, (i + 1.5) * CELL_HEIGHT),
                     CIRCLE_RADIUS,
                     fill=BLACK)
         write(arrival.route_id,
               x=x + CIRCLE_RADIUS + CIRCLE_PADDING,
-              y=(i + 2.5) * CELL_HEIGHT,
+              y=(i + 1.5) * CELL_HEIGHT,
               color=WHITE,
               anchor='mm')
         minutes = arrival.wait_minutes(now)
         write('1 minute' if minutes == 1 else f'{minutes} minutes',
               x=x + (CIRCLE_RADIUS + CIRCLE_PADDING) * 2,
-              y=(i + 2.5) * CELL_HEIGHT,
+              y=(i + 1.5) * CELL_HEIGHT,
               anchor='lm')
 
-    write(stop_name, x=IMG_WIDTH / 2, y=CELL_HEIGHT / 2, anchor='mm')
-    write('Uptown', x=CIRCLE_PADDING, y=CELL_HEIGHT * 1.5, anchor='lm')
-    write('Downtown', x=IMG_WIDTH / 2 + CIRCLE_PADDING, y=CELL_HEIGHT * 1.5, anchor='lm')
+    write('Uptown', x=CIRCLE_PADDING, y=CELL_HEIGHT * 0.5, anchor='lm')
+    write('Downtown', x=IMG_WIDTH / 2 + CIRCLE_PADDING, y=CELL_HEIGHT * 0.5, anchor='lm')
 
     for i, arrival in enumerate(uptown):
         draw_arrival(arrival, x=0, i=i)
@@ -138,7 +135,7 @@ def _draw_arrivals(n: int, bottom_stop_names: List[str], stop_name: str, arrival
     for i, arrival in enumerate(downtown):
         draw_arrival(arrival, x=IMG_WIDTH / 2, i=i)
 
-    for i, stop_name in enumerate(bottom_stop_names[:3]):
+    for i, stop_name in enumerate(stop_names[:3]):
         is_stop_selected = i == n
         RECT_WIDTH = IMG_WIDTH / 3
         draw.rectangle([RECT_WIDTH * i, IMG_HEIGHT * 0.85, RECT_WIDTH * (i + 1), IMG_HEIGHT],
