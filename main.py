@@ -99,7 +99,8 @@ def _draw_arrivals(n: int, stop_names: List[str], arrivals: Iterable[Arrival]) -
     CIRCLE_RADIUS = 72
     CIRCLE_PADDING = 24
     CELL_HEIGHT = (CIRCLE_RADIUS + CIRCLE_PADDING) * 2
-    HEADER_HEIGHT = IMG_HEIGHT % CELL_HEIGHT
+    FOOTER_HEIGHT = IMG_HEIGHT * 0.15
+    HEADER_HEIGHT = (IMG_HEIGHT - FOOTER_HEIGHT) % CELL_HEIGHT
     BLACK, WHITE = 0, 1
 
     img = Image.new("1", (IMG_WIDTH, IMG_HEIGHT), color=WHITE)
@@ -145,12 +146,12 @@ def _draw_arrivals(n: int, stop_names: List[str], arrivals: Iterable[Arrival]) -
     for i, stop_name in enumerate(stop_names[:3]):
         is_stop_selected = i == n
         RECT_WIDTH = IMG_WIDTH / 3
-        draw.rectangle([RECT_WIDTH * i, IMG_HEIGHT - CELL_HEIGHT, RECT_WIDTH * (i + 1), IMG_HEIGHT],
+        draw.rectangle([RECT_WIDTH * i, IMG_HEIGHT - FOOTER_HEIGHT, RECT_WIDTH * (i + 1), IMG_HEIGHT],
                        fill=BLACK if is_stop_selected else WHITE,
                        outline=BLACK)
         write(stop_name,
               x=RECT_WIDTH * (i + 0.5),
-              y=IMG_HEIGHT - CELL_HEIGHT / 2,
+              y=IMG_HEIGHT - FOOTER_HEIGHT / 2,
               color=WHITE if is_stop_selected else BLACK,
               anchor='mm')
 
