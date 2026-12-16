@@ -99,8 +99,6 @@ def _draw_arrivals(n: int, stop_names: List[str], arrivals: Iterable[Arrival]) -
     CIRCLE_RADIUS = 72
     CIRCLE_PADDING = 24
     CELL_HEIGHT = (CIRCLE_RADIUS + CIRCLE_PADDING) * 2
-    # FOOTER_HEIGHT = CELL_HEIGHT
-    # HEADER_HEIGHT = (IMG_HEIGHT - FOOTER_HEIGHT) % CELL_HEIGHT
     HEADER_HEIGHT = IMG_HEIGHT % CELL_HEIGHT
     BLACK, WHITE = 0, 1
 
@@ -115,7 +113,7 @@ def _draw_arrivals(n: int, stop_names: List[str], arrivals: Iterable[Arrival]) -
           x=IMG_WIDTH / 2,
           y=HEADER_HEIGHT / 2,
           size=HEADER_HEIGHT * 0.8,
-          anchor='mm')
+          anchor='mb')
 
     def draw_arrival(arrival: Arrival, *, x: float, i: int):
         draw.line([(x,                 (i + 1) * CELL_HEIGHT + HEADER_HEIGHT),
@@ -153,7 +151,6 @@ def _draw_arrivals(n: int, stop_names: List[str], arrivals: Iterable[Arrival]) -
         write(stop_name,
               x=RECT_WIDTH * (i + 0.5),
               y=IMG_HEIGHT - CELL_HEIGHT / 2,
-              # size=FOOTER_HEIGHT / 2,
               color=WHITE if is_stop_selected else BLACK,
               anchor='mm')
 
