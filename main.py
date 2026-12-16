@@ -96,7 +96,7 @@ def _draw_arrivals(n: int, stop_names: List[str], arrivals: Iterable[Arrival]) -
 
     IMG_WIDTH = 1872
     IMG_HEIGHT = 1404
-    CIRCLE_RADIUS = 60
+    CIRCLE_RADIUS = 66
     CIRCLE_PADDING = CIRCLE_RADIUS / 3
     CELL_HEIGHT = (CIRCLE_RADIUS + CIRCLE_PADDING) * 2
     FOOTER_HEIGHT = IMG_HEIGHT * 0.15
