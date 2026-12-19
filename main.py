@@ -143,8 +143,15 @@ class ArrivalData:
                            outline=BLACK)
             write(s.name,
                   x=RECT_WIDTH * (i + 0.5),
-                  y=IMG_HEIGHT - FOOTER_HEIGHT / 2,
+                  y=IMG_HEIGHT - FOOTER_HEIGHT * 0.7,
                   color=WHITE if is_stop_selected else BLACK,
+                  anchor='mm')
+            routes = sorted(set(arrival.route_id for arrival in s.arrivals))
+            write('/'.join(routes),
+                  x=RECT_WIDTH * (i + 0.5),
+                  y=IMG_HEIGHT - FOOTER_HEIGHT * 0.25,
+                  color=WHITE if is_stop_selected else BLACK,
+                  size=CELL_HEIGHT * 0.4,
                   anchor='mm')
 
         return img
