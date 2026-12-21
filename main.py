@@ -3,17 +3,28 @@ import argparse
 import asyncio
 import csv
 import datetime as dt
+import json
 import logging
 import os
 import requests
+from collections import defaultdict
 from dataclasses import dataclass
 from google.transit import gtfs_realtime_pb2
 from PIL import Image, ImageDraw, ImageFont
-from typing import Iterable, List
+from typing import Any, Iterable, List
 from zoneinfo import ZoneInfo
 
 
 timezone = ZoneInfo("America/New_York")
+
+
+def render_direction(direction: str) -> str:
+    if direction == 'N':
+        return 'Uptown'
+    elif direction == 'S':
+        return 'Downtown'
+    else:
+        return direction
 
 
 @dataclass(init=False)
@@ -23,12 +34,9 @@ class Arrival:
     when: dt.datetime
 
     def __init__(self, event: gtfs_realtime_pb2.TripUpdate.StopTimeUpdate, route_id: str):
-        if not event.stop_id:
-            raise Exception(f'Arrival() missing stop_id from event: {event}')
         self.route_id = route_id
         self.direction = event.stop_id[-1]
         self.when = dt.datetime.fromtimestamp(event.arrival.time, tz=timezone)
-
 
     def wait_minutes(self, now: dt.datetime) -> int:
         wait_time = self.when - now
@@ -41,11 +49,29 @@ class Stop:
     name: str
     arrivals: List[Arrival]
 
+    def json(self, now: dt.datetime) -> dict[str, Any]:
+        arrivals_by_dir = defaultdict(list)
+        for a in self.arrivals:
+            if a.wait_minutes(now) >= 0:
+                arrivals_by_dir[a.direction].append({'route': a.route_id, 'minutes': a.wait_minutes(now)})
+        for arrivals in arrivals_by_dir.values():
+            arrivals.sort(key=lambda a: a['minutes'])
+            del arrivals[5:]
+
+        return {
+            'title': self.name,
+            'subtitle': '/'.join(sorted(set(a.route_id for a in self.arrivals))),
+            'directions': [
+                {'direction': render_direction(direction), 'arrivals': arrivals}
+                for direction, arrivals in sorted(arrivals_by_dir.items(), key=lambda item: render_direction(item[0]))
+            ]
+        }
+
 
 class ArrivalData:
     def __init__(self, requested_stop_ids: List[str]):
         if len(requested_stop_ids) > 3:
-            logging.warning('Cannot render more than three stops.')
+            logging.warning('Cannot render more than three stops')
 
         with open('gtfs_subway/stops.txt') as f:
             self._stops_by_id = {
@@ -78,6 +104,14 @@ class ArrivalData:
     def draw_images(self) -> Iterable[Image.Image]:
         for stop in self._stops[:3]:
             yield self._draw(stop)
+
+    def json(self) -> dict[str, Any]:
+        now = dt.datetime.now(timezone)
+        return {
+            'updated': now.strftime('%-I:%M %p'),
+            'stops': [stop.json(now) for stop in self._stops]
+        }
+
 
     def _draw(self, stop: Stop) -> Image.Image:
         now = dt.datetime.now(timezone)
@@ -174,9 +208,16 @@ async def main(requested_stop_ids: List[str], directory: str):
                 # 'https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-nqrw',
                 # 'https://api-endpoint.mta.info/Dataservice/mtagtfsfeeds/nyct%2Fgtfs-si',
             ])
+            
             data.clear_arrivals()
             for feed in feeds:
                 data.add_arrivals(feed)
+            
+            json_file = os.path.join(directory, 'arrivals.json')
+            logging.info(f'Saving {json_file}...')
+            with open(json_file, 'w') as f:
+                f.write(json.dumps(data.json()))
+
             for i, image in enumerate(data.draw_images()):
                 file = os.path.join(directory, f'arrivals{i}.png')
                 logging.info(f'Saving {file}..')
@@ -185,7 +226,6 @@ async def main(requested_stop_ids: List[str], directory: str):
         except Exception as e:
             logging.error(f'Caught exception: {e}')
 
-        logging.info('sleeping...')
         await asyncio.sleep(10)
 
 
